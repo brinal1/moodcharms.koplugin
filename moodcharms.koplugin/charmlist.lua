@@ -14,6 +14,8 @@ return {
     { id = "elephant", label = "Elephant", color = { w = 219.5, h = 204.5, ax = 167.0 }, bw = { w = 219.5, h = 204.5, ax = 167.0 } },
     { id = "snake", label = "Snake", color = { w = 207.5, h = 280.0, ax = 105.5 }, bw = { w = 207.5, h = 280.0, ax = 105.5 } },
     { id = "bluebird", label = "Bluebird", color = { w = 227.0, h = 252.5, ax = 86.5 }, bw = { w = 227.0, h = 252.5, ax = 86.5 } },
+    { id = "barnowl", label = "Barn owl", color = { w = 191.0, h = 256.5, ax = 94.5 }, bw = { w = 191.0, h = 256.5, ax = 94.5 } },
+    { id = "crow", label = "Crow", color = { w = 235.0, h = 230.5, ax = 94.5 }, bw = { w = 235.0, h = 230.5, ax = 94.5 } },
     { id = "sword", label = "Sword", color = { w = 150.0, h = 276.5, ax = 75.0 }, bw = { w = 150.0, h = 276.5, ax = 75.0 } },
     { id = "shield", label = "Shield", color = { w = 181.0, h = 269.0, ax = 90.5 }, bw = { w = 181.0, h = 269.0, ax = 90.5 } },
     { id = "wand", label = "Magic wand", color = { w = 85.0, h = 282.5, ax = 41.5 }, bw = { w = 85.0, h = 282.5, ax = 41.5 } },

@@ -15,8 +15,8 @@ Bookmark charms for [KOReader](https://github.com/koreader/koreader). Pick a cha
 
 ![A charm on the page in color, black and white, and dark mode](screenshots/reading.png)
 
-## 42 charms
-Dragons, swords, snowflakes, a husky with blue eyes, a very good high heel. Each book keeps its own charm, or you can use one for everything, or get a surprise with every new book. There's also **My current book**, a tiny copy of the cover you're reading.
+## 44 charms
+Dragons, swords, snowflakes, a husky with blue eyes, a barn owl, a very good high heel. Each book keeps its own charm, or you can use one for everything, or get a surprise with every new book. There's also **My current book**, a tiny copy of the cover you're reading.
 
 ![All the charms in color and in black and white](screenshots/charms.png)
 
