@@ -6,6 +6,7 @@ Mood Charms is free! If you love it and want to say thanks, you can [buy me a co
 ![platform](https://img.shields.io/badge/platform-KOReader-6B8E5A)
 ![license](https://img.shields.io/badge/license-AGPL--3.0-C79A45)
 [![buy me a coffee](https://img.shields.io/badge/buy_me_a_coffee-☕-F6C64C)](https://buymeacoffee.com/WarmedbySabrina)
+
 Bookmark charms for [KOReader](https://github.com/koreader/koreader). Pick a charm, hang it on a chain, and it marks your page and dangles from the cover on your shelf, like a real one.
 
 ![Charms hanging from book covers in the library](screenshots/library.png)
