@@ -20,15 +20,15 @@ Bookmark charms for [KOReader](https://github.com/koreader/koreader). Pick a cha
 
 ![A charm on the page in color, black and white, and dark mode](screenshots/reading.png)
 
-## 44 charms
-Dragons, swords, snowflakes, a husky with blue eyes, a barn owl, a very good high heel. Each book keeps its own charm, or you can use one for everything, or get a surprise with every new book. There's also **My current book**, a tiny copy of the cover you're reading.
+## 63 charms
+Dragons, swords, snowflakes, a husky with blue eyes, a barn owl, jeweled hearts, a very good high heel. Each book keeps its own charm and chain, or you can use one for everything, or get a surprise with every new book. There's also **My current book**, a tiny copy of the cover you're reading.
 
 ![All the charms in color and in black and white](screenshots/charms.png)
 
 ## Chains and theme charms
-Plain thread, beads, pearls or ornate jewels, in six colors or mixed.
+Plain thread, leather cord, beads, pearls or ornate jewels. The beads and jewels come in six colors or mixed.
 
-There are 11 theme charms made to go with MoodyShelf's themes. Everyone can use them. If you have MoodyShelf, turn on **Match my MoodyShelf theme** and your charm and chain change whenever your theme does.
+There are 18 theme charms made to go with MoodyShelf's 13 themes, like yarn and knitting needles for Knit & Crochet, or a snowy owl for The Wizard's Tower. Everyone can use them. If you have MoodyShelf, turn on **Match my MoodyShelf theme** and your charm and chain change whenever your theme does. If a theme has a few charms, your books share them out. Tap your favorite to use it for all of them.
 
 ![Choosing a chain, and the theme charms](screenshots/chains-and-themes.png)
 
@@ -54,7 +54,8 @@ I made this for my Kobo Libra Colour. Other devices that run KOReader are untest
 | Remove a bookmark for good | Tap the top right corner of that page |
 | Change the size, chain length or position | Mood Charms menu |
 | Keep charms off my covers | Turn off **Show charms on book covers** |
-| Take the charm off one book | Turn off **Charm in this book** while it's open |
+| Take the charm off one book | Long-press it and tap **Take charm off** |
+| Put it back | Open the book, then **Tools > More tools > Mood Charms > Charm in this book** |
 | Start over | **Put everything back to how it started** |
 
 You can also give Mood Charms a gesture in KOReader's gesture settings.

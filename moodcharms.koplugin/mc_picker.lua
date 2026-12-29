@@ -103,13 +103,13 @@ function Picker:paintChains(bb, x, y, area, set)
             length = 100 * (ih - dim.h * scale - S(4)) / ih, W = iw, H = ih,
         }
         Draw:paint(bb, x + cx + S(6), y + area.y + S(4), o, Draw.layout(o))
-        self:text(bb, c[2], 15, x + cx, y + area.y + ch - lab - S(2), cw, lab, on)
+        self:text(bb, c[2], 13, x + cx, y + area.y + ch - lab - S(2), cw, lab, on)
         if on then self:frame(bb, x + cx, y + area.y, cw, ch) end
         self:hit(cx, area.y, cw, ch, "chain", c[1])
     end
     if stones == 0 then return end
     local jw, jy = floor(area.w / #plugin.JEWELS), area.y + ch
-    local plain = plugin:chainNow() == "plain"
+    local plain = plugin:chainNow() == "plain" or plugin:chainNow() == "leather"
     for i, j in ipairs(plugin.JEWELS) do
         local jx = area.x + (i - 1) * jw
         local on = j[1] == plugin:jewelNow() and not plain
@@ -142,7 +142,7 @@ function Picker:paintCharms(bb, x, y, area, set)
         self:hit(area.x, area.y, area.w, bh, "match")
         area = { x = area.x, y = area.y + bh + S(4), w = area.w, h = area.h - bh - S(4) }
     end
-    local cols = themes and (W > H and 6 or 3) or (W > H and 10 or 5)
+    local cols = themes and (W > H and 6 or 4) or (W > H and 11 or 6)
     local rows = math.ceil(#charms / cols)
     local cw = floor(area.w / cols)
     local ch = floor(area.h / rows)
@@ -161,7 +161,7 @@ function Picker:paintCharms(bb, x, y, area, set)
             local ty = cy + S(4) + (ch - lab - S(8) - dim.h * k) / 2
             self.plugin:paintCover(bb, x, y, { charm = c, set = set }, { scale = k, x = tx, y = ty })
         end
-        self:text(bb, c.label, themes and 15 or 13, x + cx, y + cy + ch - lab - S(3), cw, S(20), c.id == current)
+        self:text(bb, c.label, themes and 14 or 12, x + cx, y + cy + ch - lab - S(3), cw, S(20), c.id == current)
         if themes then self:text(bb, c.theme, 11, x + cx, y + cy + ch - S(20), cw, S(16)) end
         if c.id == current then
             self:frame(bb, x + cx, y + cy, cw, ch)
@@ -187,8 +187,8 @@ function Picker:onTap(_arg, ges)
                 self.plugin:set("art", self.plugin:artSet() == "color" and "bw" or "color")
                 self:refresh()
             elseif r.act == "chain" or r.act == "jewel" then
-                if r.act == "jewel" and self.plugin:chainNow() == "plain" then self.plugin:set("chain", "beads") end
-                self.plugin:set(r.act, r.value)
+                if r.act == "jewel" and (self.plugin:chainNow() == "plain" or self.plugin:chainNow() == "leather") then self.plugin:chooseChain("chain", "beads") end
+                self.plugin:chooseChain(r.act, r.value)
                 self:refresh()
             elseif r.act == "match" then
                 self.plugin:matchTheme(self.plugin:get("scope") ~= "theme")
@@ -198,8 +198,8 @@ function Picker:onTap(_arg, ges)
                 Draw:clear()
                 self:refresh()
             elseif r.act == "hide" then
-                self.plugin:switch()
                 self:onClose()
+                self.plugin:switchAndTell()
             end
             return true
         end

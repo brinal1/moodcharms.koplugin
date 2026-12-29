@@ -22,7 +22,7 @@ function Shelf.hang(bb, file, status, x, y, w, h)
         local size = math.min(0.38 * w, math.max(0.27 * w, Screen:scaleBySize(23)))
         local o = {
             charm = owner.by_id[id], set = gray and "bw" or owner:artSet(),
-            chain = owner:chainNow(), jewel = owner:jewelNow(),
+            chain = owner:chainNow(file), jewel = owner:jewelNow(file),
             -- on the left: favorites and collections are marked in the right corner
             size = 100 * size / math.min(w, h), pos = 17, length = 21, W = w, H = h,
         }

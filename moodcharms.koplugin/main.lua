@@ -1,6 +1,7 @@
 --[[ Mood Charms: a bookmark charm that hangs from the top of the page. License: AGPL-3.0, like KOReader. ]]
 local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
+local ConfirmBox = require("ui/widget/confirmbox")
 local Dispatcher = require("dispatcher")
 local InfoMessage = require("ui/widget/infomessage")
 local RenderImage = require("ui/renderimage")
@@ -17,11 +18,12 @@ local Shelf = require("mc_shelf")
 local SETTINGS_KEY = "moodcharms"
 local BOOK_KEY = "moodcharms_charm"
 local OFF_KEY = "moodcharms_off"
+local CHAIN_KEYS = { chain = "moodcharms_chain", jewel = "moodcharms_jewel" }
 local DEFAULTS = {
     enabled = true,
     charm = "moon",
     art = "auto",        -- auto, color, bw
-    chain = "beads",     -- plain, beads, pearls, jewels
+    chain = "beads",     -- plain, leather, beads, pearls, jewels
     jewel = "mixed",
     size = 14,           -- % of the screen's short side
     pos = 80,            -- % from the left
@@ -38,21 +40,23 @@ local DEFAULTS = {
     vivid = true,
 }
 local CHAINS = {
-    { "plain", _("Plain thread") }, { "beads", _("Beads") }, { "pearls", _("Pearls") }, { "jewels", _("Ornate jewels") },
+    { "plain", _("Plain thread") }, { "leather", _("Leather cord") }, { "beads", _("Beads") }, { "pearls", _("Pearls") }, { "jewels", _("Ornate jewels") },
 }
--- One charm for each MoodyShelf theme, with the chain that suits it. Anyone can use them.
+-- Charms for each MoodyShelf theme (one or several), with the chain that suits it. Anyone can use them.
 local THEMES = {
-    { "gothic", "candle", _("Dark Romance"), "jewels", "ruby" },
-    { "rose", "teacup", _("Antique Rose"), "pearls", "rose" },
-    { "coquette", "bow", _("Coquette"), "pearls", "rose" },
-    { "dragon", "castle", _("Medieval Dragon"), "jewels", "amber" },
-    { "owl", "owl", _("Night Owl"), "jewels", "amethyst" },
-    { "academic", "pencil", _("Academic"), "beads", "amber" },
-    { "cottage", "snail", _("Cottagecore"), "beads", "emerald" },
-    { "plain", "newspaper", _("Plain Paper"), "plain", "mixed" },
-    { "receipt", "receipt", _("The Receipt"), "plain", "mixed" },
-    { "casefile", "magnifier", _("Case File"), "beads", "ruby" },
-    { "brigand", "map", _("The Brigand's Map"), "beads", "amber" },
+    { "gothic", { "candle" }, _("Dark Romance"), "jewels", "ruby" },
+    { "rose", { "teacup" }, _("Antique Rose"), "pearls", "rose" },
+    { "coquette", { "bow" }, _("Coquette"), "pearls", "rose" },
+    { "dragon", { "castle" }, _("Medieval Dragon"), "jewels", "amber" },
+    { "owl", { "owl" }, _("Night Owl"), "jewels", "amethyst" },
+    { "academic", { "pencil" }, _("Academic"), "beads", "amber" },
+    { "cottage", { "snail" }, _("Cottagecore"), "beads", "emerald" },
+    { "plain", { "newspaper" }, _("Plain Paper"), "plain", "mixed" },
+    { "receipt", { "receipt" }, _("The Receipt"), "plain", "mixed" },
+    { "casefile", { "magnifier" }, _("Case File"), "beads", "ruby" },
+    { "brigand", { "map" }, _("The Brigand's Map"), "leather", "amber" },
+    { "wizard", { "letter", "snowyowl", "broomrider" }, _("The Wizard's Tower"), "jewels", "amethyst" },
+    { "yarn", { "yarnball", "needles", "crochethook", "skein" }, _("Knit & Crochet"), "beads", "rose" },
 }
 
 local MoodCharms = WidgetContainer:extend{
@@ -76,7 +80,7 @@ end
 function MoodCharms:set(key, value)
     self.conf[key] = value
     G_reader_settings:saveSetting(SETTINGS_KEY, self.conf)
-    if key == "scope" and value == "theme" then self.conf.own_chain = nil end
+    if key == "scope" and value == "theme" then self.conf.own_chain, self.conf.picks = nil, nil end
     if key == "chain" or key == "jewel" then self.conf.own_chain = true end
     if key == "show" or key == "enabled" then self.tucked, self.lifted = false, false end
     self:redraw()
@@ -96,6 +100,14 @@ end
 
 -- MoodyShelf themes --------------------------------------------------------
 
+-- A theme can have a black-and-white twin ("wizard_bw"): same charms.
+local function themeEntry(style)
+    style = style and style:gsub("_bw$", "")
+    for _i, t in ipairs(THEMES) do
+        if t[1] == style then return t end
+    end
+end
+
 function MoodCharms:hasMoodyShelf()
     return Shelf.themeStyle() ~= nil
 end
@@ -103,27 +115,50 @@ end
 -- The charm that goes with the MoodyShelf theme in use, when asked to match it.
 function MoodCharms:themeLook()
     if self:get("scope") ~= "theme" then return end
-    local style = Shelf.themeStyle()
-    for _i, t in ipairs(THEMES) do
-        if t[1] == style then return t end
+    return themeEntry(Shelf.themeStyle())
+end
+
+-- With several charms in a theme, each book gets one of them and keeps it,
+-- unless the reader has picked a favorite for that theme.
+function MoodCharms:themeCharm(look, file)
+    local pick = self.conf.picks and self.conf.picks[look[1]]
+    if pick and self.by_id[pick] then return pick end
+    local sum = 0
+    for i = 1, #(file and file:match("([^/]+)$") or "") do
+        sum = (sum * 31 + file:match("([^/]+)$"):byte(i)) % 65521
     end
+    return look[2][sum % #look[2] + 1]
 end
 
 function MoodCharms:themeName()
-    local style = Shelf.themeStyle()
-    for _i, t in ipairs(THEMES) do
-        if t[1] == style then return t[3] end
+    local t = themeEntry(Shelf.themeStyle())
+    return t and t[3]
+end
+
+-- The chain ("chain") or stone color ("jewel") of a book; without one, of the open book.
+function MoodCharms:chainPart(key, file)
+    local look = not self.conf.own_chain and self:themeLook()
+    if look then return look[key == "chain" and 4 or 5] end
+    if self:perBook() and (file or self:file()) then
+        return self:recall(key .. "s", file or self:file()) or file and self.conf.base[key] or self:get(key)
     end
+    return self:get(key)
 end
 
-function MoodCharms:chainNow()
-    local look = not self.conf.own_chain and self:themeLook()
-    return look and look[4] or self:get("chain")
-end
+function MoodCharms:chainNow(file) return self:chainPart("chain", file) end
+function MoodCharms:jewelNow(file) return self:chainPart("jewel", file) end
 
-function MoodCharms:jewelNow()
-    local look = not self.conf.own_chain and self:themeLook()
-    return look and look[5] or self:get("jewel")
+-- Changing the chain changes it for the open book, and for books opened for the first time after this.
+function MoodCharms:chooseChain(key, value)
+    if self:perBook() then
+        if self:file() then
+            self:note(key .. "s", value)
+            self.ui.doc_settings:saveSetting(CHAIN_KEYS[key], value)
+        else
+            self.conf.base[key] = value
+        end
+    end
+    self:set(key, value)
 end
 
 function MoodCharms:matchTheme(on)
@@ -134,6 +169,13 @@ end
 -- which charm --------------------------------------------------------------
 
 -- A bookmark belongs to its book: remembered with the book, and in a list for the shelves.
+-- What books that were never opened with Mood Charms show is kept apart (conf.base), so that a
+-- choice made in one book never changes the look of another.
+function MoodCharms:perBook()
+    local scope = self:get("scope")
+    return scope == "book" or scope == "surprise"
+end
+
 function MoodCharms:file()
     return self.ui.document and self.ui.document.file
 end
@@ -155,7 +197,7 @@ end
 
 function MoodCharms:currentId()
     local look = self:themeLook()
-    if look then return look[2] end
+    if look then return self:themeCharm(look, self:file()) end
     local id
     if self:get("scope") ~= "all" and self:file() then
         id = self.ui.doc_settings:readSetting(BOOK_KEY)
@@ -165,8 +207,16 @@ function MoodCharms:currentId()
 end
 
 function MoodCharms:chooseCharm(id)
+    local look = self:themeLook()
+    if look and self.by_id[id].theme == look[3] then -- a favorite from the theme in use: keep matching
+        self.conf.picks = self.conf.picks or {}
+        self.conf.picks[look[1]] = id
+        self:takeOff(false)
+        return self:set("enabled", true)
+    end
     if self:get("scope") == "theme" then self.conf.scope = "book" end
     if self:get("scope") ~= "surprise" or not self:file() then self.conf.charm = id end
+    if not self:file() then self.conf.base.charm = id end
     if self:file() then
         self:putInBook(id)
         self:takeOff(false)
@@ -185,9 +235,17 @@ function MoodCharms:prepareBook()
     if not self:file() then return end
     local id = self.ui.doc_settings:readSetting(BOOK_KEY)
     if not self.by_id[id or ""] then
-        id = self:get("scope") == "surprise" and self.charms[math.random(#self.charms)].id or self:get("charm")
+        id = self:recall("books", self:file())
+            or self:get("scope") == "surprise" and self.charms[math.random(#self.charms)].id or self:get("charm")
     end
     self:putInBook(id)
+    if self:perBook() then
+        for key, doc_key in pairs(CHAIN_KEYS) do
+            local value = self.ui.doc_settings:readSetting(doc_key) or self:recall(key .. "s", self:file()) or self:get(key)
+            self:note(key .. "s", value)
+            self.ui.doc_settings:saveSetting(doc_key, value)
+        end
+    end
     self:note("off", self.ui.doc_settings:readSetting(OFF_KEY) and true or nil)
 end
 
@@ -216,13 +274,30 @@ function MoodCharms:switch()
     end
 end
 
+-- "Take charm off" in the picker: say how to get it back, since there is no charm left to long-press.
+function MoodCharms:switchAndTell()
+    self:switch()
+    if self:isOn() then return end
+    local text = self:file()
+        and _("The charm is off this book.\n\nTo put it back later, open the book's menu and go to:\nTools > More tools > Mood Charms > Charm in this book")
+        or _("Charms are off in all your books.\n\nTo bring them back later, go to:\nTools > More tools > Mood Charms > Use charms")
+    UIManager:show(ConfirmBox:new{
+        text = text,
+        ok_text = _("Put it back"),
+        cancel_text = _("OK"),
+        ok_callback = function()
+            if not self:isOn() then self:switch() end
+        end,
+    })
+end
+
 -- For the shelves: the charm in a book, or nil. Books you are reading have one.
 function MoodCharms:shelfCharm(file, status)
     if not self:get("enabled") or not self:get("covers") or self:recall("off", file) then return end
     if status ~= "reading" and not (status == "complete" and self:get("finished")) then return end
     local look = self:themeLook()
-    if look then return look[2] end
-    local id = self:get("scope") ~= "all" and self:recall("books", file) or self:get("charm")
+    if look then return self:themeCharm(look, file) end
+    local id = self:get("scope") ~= "all" and self:recall("books", file) or self:perBook() and self.conf.base.charm or self:get("charm")
     if not self.by_id[id] then id = "moon" end
     return id == "coverframe" and "hardcover" or id
 end
@@ -234,18 +309,21 @@ function MoodCharms:init()
     self.conf = G_reader_settings:readSetting(SETTINGS_KEY, {})
     self.conf.books = self.conf.books or {}
     self.conf.off = self.conf.off or {}
+    self.conf.chains = self.conf.chains or {}
+    self.conf.jewels = self.conf.jewels or {}
     if (self.conf.rev or 1) < 2 then -- 3.0: slimmer charms on longer chains
         self.conf.rev = 2
         self.conf.size = ({ [11] = 9, [14] = 11, [17] = 14, [22] = 19 })[self.conf.size] or self.conf.size
         self.conf.length = ({ [6] = 8, [13] = 18, [22] = 28, [32] = 40 })[self.conf.length] or self.conf.length
     end
+    self.conf.base = self.conf.base or { charm = self:get("charm"), chain = self:get("chain"), jewel = self:get("jewel") }
     self.charms, self.by_id = {}, {}
     for _i, c in ipairs(dofile(self.path .. "/charmlist.lua")) do
         self.by_id[c.id] = c
         table.insert(self.charms, c)
     end
     for _i, t in ipairs(THEMES) do
-        self.by_id[t[2]].theme = t[3]
+        for _j, id in ipairs(t[2]) do self.by_id[id].theme = t[3] end
     end
     self.tucked = false
     self:onDispatcherRegisterActions()
@@ -552,6 +630,7 @@ function MoodCharms:radio(key, choices)
                 return self:get(key) == c[1]
             end,
             callback = function()
+                if key == "chain" or key == "jewel" then return self:chooseChain(key, c[1]) end
                 self:set(key, c[1])
                 if key == "scope" then self:prepareBook(); self:redraw() end
             end,
@@ -603,8 +682,8 @@ function MoodCharms:addToMainMenu(menu_items)
         })
     end
     local scopes = {
-        { "book", _("Each book keeps its own charm") },
-        { "all", _("One charm for all my books") },
+        { "book", _("Each book keeps its own charm and chain") },
+        { "all", _("Same charm and chain for all my books") },
         { "surprise", _("Surprise me with each new book") },
     }
     if self:hasMoodyShelf() then
@@ -709,7 +788,7 @@ function MoodCharms:addToMainMenu(menu_items)
                 keep_menu_open = true,
                 callback = function(menu)
                     for k in pairs(DEFAULTS) do self.conf[k] = nil end
-                    self.conf.own_chain = nil
+                    self.conf.own_chain, self.conf.picks = nil, nil
                     self:set("enabled", true)
                     UIManager:show(InfoMessage:new{ text = _("Mood Charms is back to its first settings."), timeout = 2 })
                     if menu then menu:updateItems() end

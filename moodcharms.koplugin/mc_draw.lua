@@ -20,15 +20,17 @@ local PIECE = {
     gem   = { w = 68, h = 78 },
     drop  = { w = 68, h = 58 },
     pearl = { w = 68, h = 32 },
+    knot  = { w = 68, h = 50 },
 }
 local RING_TOP = 13   -- where the thread meets the ring, from the top of a charm picture
 local ORDER = {
     beads = { "bead" },
     pearls = { "pearl" },
+    leather = { "knot" },
     jewels = { "drop", "pearl", "gem", "pearl" },
 }
-local GAP = { beads = 25, pearls = 7, jewels = 10 }
-local START = { beads = 9, pearls = 4, jewels = 4 }
+local GAP = { beads = 25, pearls = 7, jewels = 10, leather = 0 }
+local START = { beads = 9, pearls = 4, jewels = 4, leather = -2 }
 
 function Draw:clear()
     for _, bb in pairs(self.cache) do
@@ -110,13 +112,13 @@ function Draw.layout(o)
         local gap = (GAP[o.chain] or 25) * scale
         local y = l.thread - (START[o.chain] or 9) * scale
         local i, stones = 1, 0
-        while i < 120 do
+        while i < (o.chain == "leather" and 2 or 120) do -- a cord has just the one knot
             local kind = order[(i - 1) % #order + 1]
             local ph = PIECE[kind].h * ps
             y = y - ph
             if y < 3 * scale then break end
             local name = "chain_" .. kind
-            if o.set == "color" and kind ~= "pearl" then
+            if o.set == "color" and kind ~= "pearl" and kind ~= "knot" then
                 stones = stones + 1
                 local j = o.jewel
                 if j == "mixed" then j = Draw.JEWELS[(stones - 1) % #Draw.JEWELS + 1] end
@@ -139,8 +141,9 @@ end
 function Draw:paint(bb, x, y, o, l, cover)
     local color = o.set == "color"
     if l.thread > 0 then
-        local tw = max(4, 2 * floor(2.6 * l.scale + 0.5))
-        local thread = self:picture(o.set, "chain_thread", tw, l.thread)
+        local leather = o.chain == "leather"
+        local tw = leather and max(6, floor(9.5 * l.scale + 0.5)) or max(4, 2 * floor(2.6 * l.scale + 0.5))
+        local thread = self:picture(o.set, leather and "chain_leather" or "chain_thread", tw, l.thread)
         if thread then self.blit(bb, thread, x + l.anchor - tw / 2, y, color) end
         for _, p in ipairs(l.pieces) do
             local pic = self:picture(o.set, p.name, p.w, p.h)
