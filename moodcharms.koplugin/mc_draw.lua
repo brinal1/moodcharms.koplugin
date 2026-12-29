@@ -21,16 +21,21 @@ local PIECE = {
     drop  = { w = 68, h = 58 },
     pearl = { w = 68, h = 32 },
     knot  = { w = 68, h = 50 },
+    ropeknot = { w = 68, h = 52 },
 }
 local RING_TOP = 13   -- where the thread meets the ring, from the top of a charm picture
 local ORDER = {
     beads = { "bead" },
     pearls = { "pearl" },
     leather = { "knot" },
+    rope = { "ropeknot" },
     jewels = { "drop", "pearl", "gem", "pearl" },
 }
-local GAP = { beads = 25, pearls = 7, jewels = 10, leather = 0 }
-local START = { beads = 9, pearls = 4, jewels = 4, leather = -2 }
+local GAP = { beads = 25, pearls = 7, jewels = 10, leather = 0, rope = 0 }
+local START = { beads = 9, pearls = 4, jewels = 4, leather = -2, rope = -2 }
+-- Cords are one long strand with a single knot, so they have no stones to color.
+Draw.CORDS = { leather = true, rope = true }
+local ROPE_TILE = 102 -- length of one stretch of rope in drawing units
 
 function Draw:clear()
     for _, bb in pairs(self.cache) do
@@ -65,12 +70,14 @@ function Draw:picture(set, name, w, h)
 end
 
 -- Paints a picture with see-through edges. keep_colors: look the same in night mode.
-function Draw.blit(bb, src, x, y, keep_colors)
+-- skip: leave out this many rows at the top of the picture.
+function Draw.blit(bb, src, x, y, keep_colors, skip)
     x, y = floor(x + 0.5), floor(y + 0.5)
     local w, h = src:getWidth(), src:getHeight()
-    local ox, oy = 0, 0
+    local ox, oy = 0, skip or 0
+    h = h - oy
     if x < 0 then ox = -x; w = w - ox; x = 0 end
-    if y < 0 then oy = -y; h = h - oy; y = 0 end
+    if y < 0 then oy = oy - y; h = h + y; y = 0 end
     w, h = min(w, bb:getWidth() - x), min(h, bb:getHeight() - y)
     if w <= 0 or h <= 0 then return end
     -- Night mode inverts the whole screen later on. Inverting this area before and
@@ -112,13 +119,13 @@ function Draw.layout(o)
         local gap = (GAP[o.chain] or 25) * scale
         local y = l.thread - (START[o.chain] or 9) * scale
         local i, stones = 1, 0
-        while i < (o.chain == "leather" and 2 or 120) do -- a cord has just the one knot
+        while i < (Draw.CORDS[o.chain] and 2 or 120) do -- a cord has just the one knot
             local kind = order[(i - 1) % #order + 1]
             local ph = PIECE[kind].h * ps
             y = y - ph
             if y < 3 * scale then break end
             local name = "chain_" .. kind
-            if o.set == "color" and kind ~= "pearl" and kind ~= "knot" then
+            if o.set == "color" and kind ~= "pearl" and kind ~= "knot" and kind ~= "ropeknot" then
                 stones = stones + 1
                 local j = o.jewel
                 if j == "mixed" then j = Draw.JEWELS[(stones - 1) % #Draw.JEWELS + 1] end
@@ -138,13 +145,31 @@ function Draw.layout(o)
     return l
 end
 
+-- The rope repeats instead of stretching, so its twist looks the same at any length.
+function Draw:paintRope(bb, x, y, set, l)
+    local w = max(8, floor(20 * l.scale + 0.5))
+    local h = max(12, floor(ROPE_TILE * w / 22 + 0.5))
+    local tile = self:picture(set, "chain_rope", w, h)
+    if not tile then return end
+    local left = x + l.anchor - w / 2
+    local n = math.ceil(l.thread / h)
+    for i = 1, n do
+        local top = l.thread - i * h
+        if top >= 0 then self.blit(bb, tile, left, y + top, set == "color")
+        else self.blit(bb, tile, left, y, set == "color", -top) end -- only the lower part fits
+    end
+end
+
 function Draw:paint(bb, x, y, o, l, cover)
     local color = o.set == "color"
     if l.thread > 0 then
         local leather = o.chain == "leather"
         local tw = leather and max(6, floor(9.5 * l.scale + 0.5)) or max(4, 2 * floor(2.6 * l.scale + 0.5))
-        local thread = self:picture(o.set, leather and "chain_leather" or "chain_thread", tw, l.thread)
-        if thread then self.blit(bb, thread, x + l.anchor - tw / 2, y, color) end
+        if o.chain == "rope" then self:paintRope(bb, x, y, o.set, l)
+        else
+            local thread = self:picture(o.set, leather and "chain_leather" or "chain_thread", tw, l.thread)
+            if thread then self.blit(bb, thread, x + l.anchor - tw / 2, y, color) end
+        end
         for _, p in ipairs(l.pieces) do
             local pic = self:picture(o.set, p.name, p.w, p.h)
             if pic then self.blit(bb, pic, x + l.anchor - p.w / 2, y + p.y, color) end

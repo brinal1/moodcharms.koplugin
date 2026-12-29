@@ -109,7 +109,7 @@ function Picker:paintChains(bb, x, y, area, set)
     end
     if stones == 0 then return end
     local jw, jy = floor(area.w / #plugin.JEWELS), area.y + ch
-    local plain = plugin:chainNow() == "plain" or plugin:chainNow() == "leather"
+    local plain = plugin:chainNow() == "plain" or Draw.CORDS[plugin:chainNow()]
     for i, j in ipairs(plugin.JEWELS) do
         local jx = area.x + (i - 1) * jw
         local on = j[1] == plugin:jewelNow() and not plain
@@ -187,7 +187,7 @@ function Picker:onTap(_arg, ges)
                 self.plugin:set("art", self.plugin:artSet() == "color" and "bw" or "color")
                 self:refresh()
             elseif r.act == "chain" or r.act == "jewel" then
-                if r.act == "jewel" and (self.plugin:chainNow() == "plain" or self.plugin:chainNow() == "leather") then self.plugin:chooseChain("chain", "beads") end
+                if r.act == "jewel" and (self.plugin:chainNow() == "plain" or Draw.CORDS[self.plugin:chainNow()]) then self.plugin:chooseChain("chain", "beads") end
                 self.plugin:chooseChain(r.act, r.value)
                 self:refresh()
             elseif r.act == "match" then

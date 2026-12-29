@@ -20,13 +20,13 @@ Bookmark charms for [KOReader](https://github.com/koreader/koreader). Pick a cha
 
 ![A charm on the page in color, black and white, and dark mode](screenshots/reading.png)
 
-## 63 charms
+## 65 charms
 Dragons, swords, snowflakes, a husky with blue eyes, a barn owl, jeweled hearts, a very good high heel. Each book keeps its own charm and chain, or you can use one for everything, or get a surprise with every new book. There's also **My current book**, a tiny copy of the cover you're reading.
 
 ![All the charms in color and in black and white](screenshots/charms.png)
 
 ## Chains and theme charms
-Plain thread, leather cord, beads, pearls or ornate jewels. The beads and jewels come in six colors or mixed.
+Plain thread, leather cord, rope, beads, pearls or ornate jewels. The beads and jewels come in six colors or mixed.
 
 There are 18 theme charms made to go with MoodyShelf's 13 themes, like yarn and knitting needles for Knit & Crochet, or a snowy owl for The Wizard's Tower. Everyone can use them. If you have MoodyShelf, turn on **Match my MoodyShelf theme** and your charm and chain change whenever your theme does. If a theme has a few charms, your books share them out. Tap your favorite to use it for all of them.
 

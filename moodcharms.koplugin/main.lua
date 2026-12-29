@@ -23,7 +23,7 @@ local DEFAULTS = {
     enabled = true,
     charm = "moon",
     art = "auto",        -- auto, color, bw
-    chain = "beads",     -- plain, leather, beads, pearls, jewels
+    chain = "beads",     -- plain, leather, rope, beads, pearls, jewels
     jewel = "mixed",
     size = 14,           -- % of the screen's short side
     pos = 80,            -- % from the left
@@ -40,7 +40,7 @@ local DEFAULTS = {
     vivid = true,
 }
 local CHAINS = {
-    { "plain", _("Plain thread") }, { "leather", _("Leather cord") }, { "beads", _("Beads") }, { "pearls", _("Pearls") }, { "jewels", _("Ornate jewels") },
+    { "plain", _("Plain thread") }, { "leather", _("Leather cord") }, { "rope", _("Rope") }, { "beads", _("Beads") }, { "pearls", _("Pearls") }, { "jewels", _("Ornate jewels") },
 }
 -- Charms for each MoodyShelf theme (one or several), with the chain that suits it. Anyone can use them.
 local THEMES = {

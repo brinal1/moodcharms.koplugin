@@ -1,6 +1,6 @@
 # Mood Charms
 
-Bookmark charms for [KOReader](https://github.com/koreader/koreader). 63 charms plus the cover of the book you are reading, each drawn twice: once in bold colors for color e-ink, once in pure black and white.
+Bookmark charms for [KOReader](https://github.com/koreader/koreader). 65 charms plus the cover of the book you are reading, each drawn twice: once in bold colors for color e-ink, once in pure black and white.
 
 ## Install on a Kobo
 1. Unzip the download.
@@ -22,7 +22,7 @@ Settings are in the top menu under **Tools > More tools > Mood Charms**.
 - **Tap the charm** and it's off the page. A page you bookmarked stays bookmarked, so its charm is back on your next visit. (If you choose to show it on every page, a tap tucks it up with the tip peeking out.)
 - **Theme charms:** made for each MoodyShelf theme, on their own page (tap Theme charms, or swipe). Everyone can use them.
 - **Match my MoodyShelf theme:** with MoodyShelf installed, the charm and chain follow the theme you're using, and change when it does. If a theme has several charms, your books share them out; tap one to use it for all of them.
-- **Chain:** plain thread, leather cord, beads, pearls or ornate jewels. Beads and jewels come in six colors or mixed. Tap the Chain box on the charm page to see them all.
+- **Chain:** plain thread, leather cord, rope, beads, pearls or ornate jewels. Beads and jewels come in six colors or mixed. Tap the Chain box on the charm page to see them all.
 - **Size, chain length, position:** quick choices or an exact number, for the page.
 - **In the book:** choose which pages show a charm.
 - **Show charms on book covers:** turn this off to keep charms inside your books only. **Which covers** picks the library, MoodyShelf, or both, and can include finished books.
