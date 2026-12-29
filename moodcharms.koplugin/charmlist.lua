@@ -20,7 +20,7 @@ return {
     { id = "dog", label = "Dog", color = { w = 185.5, h = 247.0, ax = 88.0 }, bw = { w = 185.5, h = 247.0, ax = 88.0 } },
     { id = "husky", label = "Husky", color = { w = 173.5, h = 247.5, ax = 72.5 }, bw = { w = 173.5, h = 247.5, ax = 72.5 } },
     { id = "elephant", label = "Elephant", color = { w = 219.5, h = 204.5, ax = 167.0 }, bw = { w = 219.5, h = 204.5, ax = 167.0 } },
-    { id = "highland", label = "Highland cow", color = { w = 233.0, h = 270.5, ax = 116.5 }, bw = { w = 233.0, h = 270.5, ax = 116.5 } },
+    { id = "highland", label = "Highland cow", color = { w = 239.0, h = 257.0, ax = 119.5 }, bw = { w = 239.0, h = 257.0, ax = 119.5 } },
     { id = "snake", label = "Snake", color = { w = 207.5, h = 280.0, ax = 105.5 }, bw = { w = 207.5, h = 280.0, ax = 105.5 } },
     { id = "bluebird", label = "Bluebird", color = { w = 227.0, h = 252.5, ax = 86.5 }, bw = { w = 227.0, h = 252.5, ax = 86.5 } },
     { id = "barnowl", label = "Barn owl", color = { w = 191.0, h = 256.5, ax = 94.5 }, bw = { w = 191.0, h = 256.5, ax = 94.5 } },
