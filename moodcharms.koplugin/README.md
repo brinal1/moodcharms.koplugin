@@ -1,6 +1,6 @@
 # Mood Charms
 
-Bookmark charms for [KOReader](https://github.com/koreader/koreader). 65 charms plus the cover of the book you are reading, each drawn twice: once in bold colors for color e-ink, once in pure black and white.
+Bookmark charms for [KOReader](https://github.com/koreader/koreader). 68 charms plus the cover of the book you are reading, each drawn twice: once in bold colors for color e-ink, once in pure black and white.
 
 ## Install on a Kobo
 1. Unzip the download.
