@@ -1,13 +1,24 @@
 # Mood Charms
 
-Bookmark charms for [KOReader](https://github.com/koreader/koreader). 68 charms plus the cover of the book you are reading, each drawn twice: once in bold colors for color e-ink, once in pure black and white.
+Bookmark charms for [KOReader](https://github.com/koreader/koreader). 70 charms plus the cover of the book you are reading, each drawn twice: once in bold colors for color e-ink, once in pure black and white.
 
 ## Install on a Kobo
-1. Unzip the download.
+1. Unzip the download. On Windows, right-click it and choose **Extract All**.
 2. Connect your Kobo by USB and copy the `moodcharms.koplugin` folder into `.adds/koreader/plugins/`.
 3. Eject, then restart KOReader.
 
 On other devices, copy it into the `plugins` folder inside `koreader`.
+
+### Can't see the `.adds` folder?
+It's a hidden folder. Here's how to show it:
+
+- **Windows 11:** open your Kobo in File Explorer, then click **View > Show > Hidden items**.
+- **Windows 10:** open your Kobo in File Explorer, click the **View** tab at the top, and check **Hidden items**.
+- **Mac:** open your Kobo in Finder and press **Cmd + Shift + .** (the period key).
+
+Still not there on Windows? Click the address bar at the top of the window, type your Kobo's drive letter followed by `:\.adds` (like `E:\.adds`), and press Enter.
+
+If there's really no `.adds` folder, KOReader isn't installed on your Kobo yet. [Install KOReader](https://github.com/koreader/koreader/wiki/Installation-on-Kobo-devices) first.
 
 ## How the bookmarks work
 - **It marks your spot.** When you close the book or the screen locks, a charm hangs on the page you're on. It moves along each time you stop.
@@ -29,3 +40,33 @@ Settings are in the top menu under **Tools > More tools > Mood Charms**.
 - **My current book** hangs a tiny copy of the cover you are reading. On the shelf it shows as the hardcover charm.
 
 MoodyShelf's spines don't get a charm, only covers. Long-press a book there to switch it to its cover.
+
+## All the charms
+| Kind | Charms |
+| --- | --- |
+| **Sky and weather** | Moon, sun, cloud, snowflake, star, planet, rainbow, flame |
+| **Hearts and jewels** | Heart, emerald heart, ruby heart, diamond heart, ruby cherries |
+| **Flowers** | Rose, carnation |
+| **Animals** | Dragon, cat, dog, husky, elephant, highland cow, snake, bluebird, barn owl, crow |
+| **Fantasy** | Sword, shield, magic wand, magic hat, Merlin's beard, coin bag, ornate mirror |
+| **Just for fun** | High heel, wine bottle, hot chocolate, off-roader, traffic light, smartphone, folding phone |
+| **Books and reading** | Open book, hardcover, e-reader, color e-reader, notebook, sticky note, highlighter, backpack |
+
+### Theme charms
+| MoodyShelf theme | Its charms |
+| --- | --- |
+| Slow Jams | Bamboo hoops, hair grease, cassette tape |
+| Black Lace | Dusting powder, lace fan |
+| Knit & Crochet | Knitting needles, crochet hook, yarn ball, yarn skein |
+| The Wizard's Tower | Sealed letter, snowy owl, broom rider |
+| Medieval Dragon | Castle |
+| Coquette | Bow |
+| Night Owl | Owl |
+| Academic | Pencil |
+| Cottagecore | Snail |
+| Dark Romance | Candle |
+| Antique Rose | Teacup |
+| Plain Paper | Newspaper |
+| The Receipt | Receipt |
+| Case File | Magnifying glass |
+| The Brigand's Map | Treasure map |

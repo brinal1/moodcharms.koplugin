@@ -57,6 +57,8 @@ local THEMES = {
     { "brigand", { "map" }, _("The Brigand's Map"), "leather", "amber" },
     { "wizard", { "letter", "snowyowl", "broomrider" }, _("The Wizard's Tower"), "jewels", "amethyst" },
     { "yarn", { "yarnball", "needles", "crochethook", "skein" }, _("Knit & Crochet"), "beads", "rose" },
+    { "lace", { "powder", "lacefan" }, _("Black Lace"), "pearls", "rose" },
+    { "jams", { "bamboo", "grease", "cassette" }, _("Slow Jams"), "beads", "ruby" },
 }
 
 local MoodCharms = WidgetContainer:extend{
